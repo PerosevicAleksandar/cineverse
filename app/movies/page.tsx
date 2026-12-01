@@ -1,13 +1,13 @@
 import { SectionTitle } from "@/components/SectionTitle";
-import { getAllActors, getAllDirectors, getAllMovies, getMovieGenres } from "@/lib/data";
+import { getAllActors, getAllDirectors, getAllMovies, getMovieGenres } from "@/lib/catalog";
 import MoviesCatalogClient from "@/components/MoviesCatalogClient";
 
-export default function Movies() {
+export default async function Movies() {
 
-    const movies = getAllMovies();
-    const actors = getAllActors();
-    const directors = getAllDirectors();
-    const genres = getMovieGenres();
+    const movies = await getAllMovies();
+    const actors = await getAllActors();
+    const directors = await getAllDirectors();
+    const genres = await getMovieGenres();
 
     return (
         <section className="py-16">
