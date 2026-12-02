@@ -1,4 +1,4 @@
-import { getAllActors } from "@/lib/data";
+import { getActorBySlug } from "@/lib/catalog";
 import { Profile } from "@/components/Profile";
 import { notFound } from "next/navigation";
 
@@ -10,7 +10,7 @@ export default async function ActorProfile({
 
     const { slug } = await params;
 
-    const actor = getAllActors().find((actor) => actor.slug === slug);
+    const actor = await getActorBySlug(slug);
 
     if (!actor) notFound();
 

@@ -1,4 +1,4 @@
-import { getAllDirectors } from "@/lib/data";
+import { getDirectorBySlug } from "@/lib/catalog";
 import { Profile } from "@/components/Profile";
 import { notFound } from "next/navigation";
 
@@ -10,7 +10,7 @@ export default async function DirectorProfile({
 
     const { slug } = await params;
 
-    const director = getAllDirectors().find((director) => director.slug === slug);
+    const director = await getDirectorBySlug(slug);
 
     if (!director) notFound();
 

@@ -164,3 +164,79 @@ export async function getMovieGenres(): Promise<MovieGenre[]> {
 
   return Array.from(new Set(genres)).sort();
 }
+
+export async function getActorBySlug(
+  slug: string
+): Promise<Actor | null> {
+  const supabase = await createServerSupabaseClient();
+
+  const { data, error } = await supabase
+    .from("actors")
+    .select("id, slug, name, short_bio, bio")
+    .eq("slug", slug)
+    .maybeSingle();
+
+  if (error) throw new Error(error.message);
+  if (!data) return null;
+
+  return mapActorRow(data as ActorRow);
+}
+
+export async function getDirectorBySlug(
+  slug: string
+): Promise<Director | null> {
+  const supabase = await createServerSupabaseClient();
+
+  const { data, error } = await supabase
+    .from("directors")
+    .select("id, slug, name, short_bio, bio")
+    .eq("slug", slug)
+    .maybeSingle();
+
+  if (error) throw new Error(error.message);
+  if (!data) return null;
+
+  return mapDirectorRow(data as DirectorRow);
+}
+
+export async function getMoviesByDirector(
+  directorSlug: string
+): Promise<Movie[]> {
+  const supabase = await createServerSupabaseClient();
+
+  const { data, error } = await supabase
+    .from("movies")
+    .select(movieSelect)
+    .eq("director_slug", directorSlug)
+    .order("title");
+
+  if (error) throw new Error(error.message);
+
+  return ((data ?? []) as unknown as MovieRow[]).map(mapMovieRow);
+}
+
+export async function getMoviesByActor(
+  actorSlug: string
+): Promise<Movie[]> {
+  const supabase = await createServerSupabaseClient();
+
+  const { data: links, error: e1 } = await supabase
+    .from("movie_actors")
+    .select("movie_id")
+    .eq("actor_slug", actorSlug);
+
+  if (e1) throw new Error(e1.message);
+  if (!links?.length) return [];
+
+  const movieIds = links.map((row) => row.movie_id);
+
+  const { data, error } = await supabase
+    .from("movies")
+    .select(movieSelect)
+    .in("id", movieIds)
+    .order("title");
+
+  if (error) throw new Error(error.message);
+
+  return ((data ?? []) as unknown as MovieRow[]).map(mapMovieRow);
+}

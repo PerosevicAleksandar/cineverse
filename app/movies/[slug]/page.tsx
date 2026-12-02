@@ -1,4 +1,4 @@
-import { getMovieBySlug, getAllActors, getAllDirectors, getAllMovies } from "@/lib/data";
+import { getMovieBySlug, getAllActors, getAllDirectors, getAllMovies } from "@/lib/catalog";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import { CalendarDays, Clock4, Play } from 'lucide-react';
@@ -12,20 +12,26 @@ export default async function MovieDetailsPage({
 }: {
     params: Promise<{ slug: string }>;
 }) {
-
     const { slug } = await params;
-    const movie = getMovieBySlug(slug);
+    const movie = await getMovieBySlug(slug);
+
     if (!movie) notFound();
 
-    const actors = getAllActors().filter((actor) =>
+    const [allActors, allDirectors, allMovies] = await Promise.all([
+        getAllActors(),
+        getAllDirectors(),
+        getAllMovies()
+    ]);
+
+    const actors = allActors.filter((actor) =>
         movie.actorSlugs.includes(actor.slug)
     );
 
-    const director = getAllDirectors().find(
+    const director = allDirectors.find(
         (director) => director.slug === movie.directorSlug
     );
 
-    const recommendedMovies = getAllMovies()
+    const recommendedMovies = allMovies
         .filter((item) => item.slug !== movie.slug)
         // eslint-disable-next-line react-hooks/purity
         .sort(() => Math.random() - 0.5)
@@ -140,8 +146,8 @@ export default async function MovieDetailsPage({
                             <MovieCard
                                 key={item.id}
                                 movie={item}
-                                actors={getAllActors()}
-                                director={getAllDirectors().find(
+                                actors={allActors}
+                                director={allDirectors.find(
                                     (director) => director.slug === item.directorSlug
                                 )!}
                             />
