@@ -3,7 +3,7 @@ import {
     getAllMovies,
     getAllActors,
     getAllDirectors
-} from "@/lib/data";
+} from "@/lib/catalog";
 
 export default async function SearchPage({
     searchParams
@@ -13,12 +13,12 @@ export default async function SearchPage({
     const { q = "" } = await searchParams;
     const trimmed = q.trim().toLowerCase();
 
-    const movies = getAllMovies().filter((movie) =>
+    const movies = (await getAllMovies()).filter((movie) =>
         movie.title.toLowerCase().includes(trimmed)
     );
-
-    const allActors = getAllActors();
-    const allDirectors = getAllDirectors();
+    
+    const allActors = await getAllActors();
+    const allDirectors = await getAllDirectors();
 
     return (
         <section className="container py-16">

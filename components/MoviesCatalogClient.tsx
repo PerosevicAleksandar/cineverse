@@ -1,6 +1,6 @@
 "use client";
 
-import { Movie, MovieGenre, Director, Actor } from "@/lib/data";
+import type { Movie, MovieGenre, Director, Actor } from "@/lib/types";
 import { useMemo, useState } from "react";
 import { MovieCard } from "./MovieCard";
 
