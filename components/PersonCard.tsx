@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { InitialsAvatar } from "./InitialsAvatar";
-import type { Actor, Director } from "@/lib/data";
+import type { Actor, Director } from "@/lib/types";
 
 export function PersonCard({
     person,

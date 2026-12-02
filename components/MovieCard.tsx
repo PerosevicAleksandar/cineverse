@@ -1,4 +1,4 @@
-import type { Movie, Actor, Director } from "@/lib/data";
+import type { Movie, Actor, Director } from "@/lib/types";
 import Link from "next/link";
 import Image from "next/image";
 
