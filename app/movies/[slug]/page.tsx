@@ -1,10 +1,16 @@
-import { getMovieBySlug, getAllActors, getAllDirectors, getAllMovies } from "@/lib/catalog";
+import { getMovieBySlug, getAllActors, getAllDirectors, getAllMovies, isMovieInWishlist } from "@/lib/catalog";
 import { notFound } from "next/navigation";
 import Image from "next/image";
-import { CalendarDays, Clock4, Play } from 'lucide-react';
+import { CalendarDays, Clock4, Play, Heart } from 'lucide-react';
 import Link from "next/link";
 import { InitialsAvatar } from "@/components/InitialsAvatar";
 import { MovieCard } from "@/components/MovieCard";
+import { createServerSupabaseClient } from "@/utils/supabase/server";
+import {
+    addToWishlistAction,
+    removeFromWishlistAction
+} from "@/actions/wishlist";
+import { WishlistButton } from "@/components/WishlistButton";
 
 
 export default async function MovieDetailsPage({
@@ -16,6 +22,14 @@ export default async function MovieDetailsPage({
     const movie = await getMovieBySlug(slug);
 
     if (!movie) notFound();
+
+    const supabase = await createServerSupabaseClient();
+
+    const { data: { user } } = await supabase.auth.getUser();
+
+    const inWishlist = user
+        ? await isMovieInWishlist(user.id, movie.id)
+        : false;
 
     const [allActors, allDirectors, allMovies] = await Promise.all([
         getAllActors(),
@@ -89,13 +103,35 @@ export default async function MovieDetailsPage({
                             <h3 className="text-xl font-semibold tracking-tight text-foreground">Overview</h3>
                             <p className="max-w-3xl text-base leading-relaxed text-muted">{movie.description}</p>
                         </div>
-                        <button
-                            type="button"
-                            className="flex max-w-96 cursor-pointer items-center justify-center gap-3 rounded-xl bg-primary px-9 py-3.5 font-semibold text-white transition-all duration-200 hover:scale-105 hover:bg-primary-hover"
-                        >
-                            <Play size={20} fill="currentColor" />
-                            <span>Watch Now</span>
-                        </button>
+
+                        <div className="flex flex-wrap items-center gap-4">
+                            <button
+                                type="button"
+                                className="flex max-w-96 cursor-pointer items-center justify-center gap-3 rounded-xl bg-primary px-9 py-3.5 font-semibold text-white transition-all duration-200 hover:scale-105 hover:bg-primary-hover"
+                            >
+                                <Play size={20} fill="currentColor" />
+                                <span>Watch Now</span>
+                            </button>
+
+                            {user ? (
+                                <form action={inWishlist
+                                    ? removeFromWishlistAction
+                                    : addToWishlistAction
+                                }>
+                                    <input type="hidden" name="movie_id" value={movie.id}/>
+                                    <WishlistButton inWishlist={inWishlist} />
+                                </form>
+                            ) : (
+                                <Link
+                                    href="/login"
+                                    className="flex items-center justify-center gap-3 rounded-xl border border-border bg-surface-elevated px-6 py-3.5 font-semibold text-foreground transition-all duration-200 hover:scale-105 hover:border-primary"
+                                >
+                                    <Heart size={20} />
+                                    <span>Add to Wishlist</span>
+                                </Link>
+                            )}
+                        </div>
+
                     </div>
                 </div>
                 <div className="container mt-12">

@@ -240,3 +240,54 @@ export async function getMoviesByActor(
 
   return ((data ?? []) as unknown as MovieRow[]).map(mapMovieRow);
 }
+
+type WishlistRow = {
+    created_at: string;
+    movies: MovieRow | MovieRow[] | null;
+};
+
+function pickMovie(
+    movie: MovieRow | MovieRow[] | null | undefined
+): MovieRow | null {
+    if (movie == null) return null;
+    return Array.isArray(movie) ? movie[0] ?? null : movie;
+}
+
+export async function getMyWishlistMovies(
+    userId: string
+): Promise<Movie[]> {
+    const supabase = await createServerSupabaseClient();
+
+    const { data, error } = await supabase
+        .from("wishlist")
+        .select(`created_at, movies (${movieSelect})`)
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false });
+
+    if (error) throw new Error(error.message);
+
+    const rows = (data as unknown as WishlistRow[] | null) ?? [];
+
+    return rows
+        .map((row) => pickMovie(row.movies))
+        .filter(Boolean)
+        .map((movie) => mapMovieRow(movie as MovieRow));
+}
+
+export async function isMovieInWishlist(
+    userId: string,
+    movieId: string
+): Promise<boolean> {
+    const supabase = await createServerSupabaseClient();
+
+    const { data, error } = await supabase
+        .from("wishlist")
+        .select("movie_id")
+        .eq("user_id", userId)
+        .eq("movie_id", movieId)
+        .maybeSingle();
+
+    if (error) throw new Error(error.message);
+
+    return data !== null;
+}

@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { createServerSupabaseClient } from "@/utils/supabase/server"
 import { signOutAction } from "@/actions/auth"
-import { LogOut } from "lucide-react"
+import { LogOut, Heart } from "lucide-react"
 
 export async function Header() {
 
@@ -51,18 +51,24 @@ export async function Header() {
                         Cast & Crew
                     </Link>
                     {user ? (
-                        <form action={signOutAction}>
-                            <button
-                                type="submit"
-                                aria-label="Logout"
-                                className="group flex items-center cursor-pointer rounded-lg border border-border bg-surface-elevated p-2 transition-colors duration-300v hover:bg-primary hover:border-primary"
-                            >
-                                <LogOut size={18} className="shrink-0" />
-                                <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-all duration-300 group-hover:max-w-24 group-hover:ml-2 group-hover:opacity-100 group-focus-visible:max-w-24 group-focus-visible:ml-2 group-focus-visible:opacity-100 text-sm">
-                                    Logout
-                                </span>
-                            </button>
-                        </form>
+                        <div className="flex items-center gap-3">
+                            <Link href="/my-wishlist" aria-label="My Wishlist" className="nav-icon-action hover:border-primary hover:text-primary">
+                                <Heart size={18} className="shrink-0" />
+                                <span className="nav-icon-label">My Wishlist</span>
+                            </Link>
+                            <form action={signOutAction}>
+                                <button
+                                    type="submit"
+                                    aria-label="Logout"
+                                    className="nav-icon-action hover:bg-primary hover:border-primary"
+                                >
+                                    <LogOut size={18} className="shrink-0" />
+                                    <span className="nav-icon-label">
+                                        Logout
+                                    </span>
+                                </button>
+                            </form>
+                        </div>
                     ) : (
                         <>
                             <Link href="/login" className="text-sm font-medium text-muted transition-colors duration-200 hover:text-foreground">Login</Link>
