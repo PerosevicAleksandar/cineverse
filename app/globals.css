@@ -34,3 +34,10 @@ body {
 .stack-md {
   @apply flex flex-col gap-6;
 }
+
+.auth-input {
+    @apply w-full rounded-lg border border-border
+    bg-surface-elevated px-4 py-3 text-sm
+    text-foreground placeholder:text-muted
+    outline-none transition-colors focus:border-primary;
+}
